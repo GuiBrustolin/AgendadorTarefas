@@ -81,8 +81,11 @@ apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
 
 Em outra maquina, depois de clonar o repositorio, peça para o Codex/Nexo ler:
 
+- [AGENTS.md](AGENTS.md)
 - [docs/architecture.md](docs/architecture.md)
 - [docs/mobile-database.md](docs/mobile-database.md)
 - [README.md](README.md)
 
 Esses arquivos guardam o contexto principal do projeto, decisoes tecnicas, padroes de banco e estado atual.
+
+O `AGENTS.md` registra a regra de manter essa memoria sempre atualizada junto com mudancas relevantes de codigo, banco, build ou produto.

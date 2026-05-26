@@ -2,6 +2,8 @@
 
 Este arquivo deve ser lido no inicio de uma nova sessao do Codex/Nexo em outra maquina. Ele resume as decisoes, padroes, estado atual e proximos passos para continuar o projeto sem depender do historico da conversa anterior.
 
+Regra permanente: sempre que houver mudanca relevante no projeto, atualizar este arquivo e os documentos relacionados antes de commitar. Essa regra tambem esta registrada em [AGENTS.md](../AGENTS.md), para que o Codex/Nexo siga automaticamente em qualquer maquina.
+
 ## Identidade e contexto
 
 - Usuario principal: Guilherme.
@@ -179,6 +181,8 @@ Depois disso, pedir para validar o ambiente:
 ```text
 Valide git status, dependencias, scripts npm e se o projeto compila antes de implementar novas mudancas.
 ```
+
+O arquivo `AGENTS.md` tambem deve ser respeitado. Ele instrui o Nexo a manter a documentacao de memoria sempre atualizada automaticamente quando fizer mudancas relevantes.
 
 ## Proximos passos tecnicos
 
