@@ -1,0 +1,21 @@
+services:
+  database:
+    image: postgres:17-alpine
+    container_name: agendador-tarefas-db
+    environment:
+      POSTGRES_DB: agendador_tarefas
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - agendador-tarefas-data:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d agendador_tarefas"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  agendador-tarefas-data:

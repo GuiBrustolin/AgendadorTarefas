@@ -1,0 +1,21 @@
+export type TarefaTipo = "tarefa" | "compromisso" | "lembrete";
+
+export interface Tarefa {
+  id: string;
+  titulo: string;
+  descricao: string;
+  tipo: TarefaTipo;
+  origem: "manual" | "whatsapp";
+  contato?: string;
+  prazo?: string;
+  situacao: "pendente" | "concluida";
+  criadoEm: string;
+  atualizadoEm: string;
+}
+
+export interface TarefaRascunho {
+  titulo: string;
+  descricao: string;
+  tipo: TarefaTipo;
+  origem: "manual";
+}

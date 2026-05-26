@@ -1,0 +1,28 @@
+{
+  "name": "agendador-tarefas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0",
+    "npm": ">=11.0.0"
+  },
+  "workspaces": [
+    "apps/api",
+    "apps/mobile"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @agendador-tarefas/api",
+    "dev:api": "npm run dev --workspace @agendador-tarefas/api",
+    "dev:mobile": "npm run start --workspace @agendador-tarefas/mobile",
+    "test": "npm run test --workspace @agendador-tarefas/api",
+    "test:api": "npm run test --workspace @agendador-tarefas/api",
+    "build": "npm run build --workspaces",
+    "validate": "npm run build",
+    "build:api": "npm run build --workspace @agendador-tarefas/api",
+    "build:mobile": "npm run build --workspace @agendador-tarefas/mobile",
+    "db:up": "docker compose up -d database",
+    "android:sync": "npm run build:mobile && npm run cap:sync --workspace @agendador-tarefas/mobile",
+    "android:open": "npm run android:sync && npm run cap:open --workspace @agendador-tarefas/mobile"
+  }
+}

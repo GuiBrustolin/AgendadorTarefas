@@ -1,0 +1,72 @@
+# Agendador de Tarefas
+
+Aplicativo Android/APK para organizar tarefas, compromissos e lembretes. O app usa SQLite local no celular para funcionar bem offline, com uma API opcional para desenvolvimento, integracoes e sincronizacao futura.
+
+## Stack
+
+- Node.js 24 LTS para a API.
+- Angular 21 para o app mobile web.
+- Capacitor 8 para empacotar o Angular como APK Android.
+- Fastify para API HTTP leve.
+- SQLite local no Android via Capacitor.
+- PostgreSQL 17 como banco opcional de backend/sincronizacao.
+- TypeScript em todo o projeto.
+
+## Como rodar
+
+Instale Node.js 24 LTS e npm 11+ ou use o Node portatil em `tools/`.
+
+```bash
+npm install
+npm run dev:api
+npm run dev:mobile
+```
+
+Para usar PostgreSQL local:
+
+```bash
+npm run db:up
+```
+
+A API cria as tabelas necessarias automaticamente quando `DATABASE_URL` estiver configurada. Sem `DATABASE_URL`, ela usa memoria para desenvolvimento rapido.
+
+## Banco de dados
+
+As tabelas e colunas foram definidas em portugues do Brasil:
+
+- `usuarios`: dados basicos do usuario.
+- `tarefas`: tarefas, compromissos e lembretes.
+
+Colunas principais de `tarefas`: `titulo`, `descricao`, `tipo`, `origem`, `contato`, `prazo`, `situacao`, `criado_em`, `atualizado_em`.
+
+No APK Android, o banco principal e SQLite local. O schema espelhado fica em [db/mobile/schema.sql](db/mobile/schema.sql).
+
+## Endpoints iniciais
+
+- `GET /health`
+- `GET /tarefas`
+- `POST /tarefas`
+- `PATCH /tarefas/:id/concluir`
+- `POST /webhooks/whatsapp`
+
+Enquanto o provedor real de WhatsApp nao estiver definido, o webhook aceita um formato simples:
+
+```json
+{
+  "from": "+5511999999999",
+  "text": "me lembrar de revisar a agenda amanha 9h"
+}
+```
+
+Use o header `x-webhook-token` com o valor de `WHATSAPP_WEBHOOK_TOKEN`.
+
+## Android
+
+Para gerar/sincronizar o projeto Android:
+
+```bash
+npm run android:sync
+npm run android:open
+```
+
+Para compilar APK localmente com Gradle, a maquina tambem precisa de JDK 17+ e Android SDK configurado em `ANDROID_HOME` ou em `apps/mobile/android/local.properties`.

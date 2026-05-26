@@ -1,0 +1,16 @@
+node_modules/
+tools/
+.npm-cache/
+dist/
+.angular/
+.env
+.env.local
+coverage/
+*.log
+/agente-financeiro*.png
+/agente_financeiroSQLite.db
+local.properties
+apps/mobile/android/.gradle/
+apps/mobile/android/app/build/
+apps/mobile/android/build/
+apps/mobile/ios/

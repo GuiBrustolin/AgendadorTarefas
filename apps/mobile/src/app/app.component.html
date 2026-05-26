@@ -1,0 +1,105 @@
+<main class="shell">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Agenda e tarefas</p>
+      <h1>Agendador de Tarefas</h1>
+      <p class="subtitle">Organize tarefas, compromissos e lembretes em um fluxo simples.</p>
+    </div>
+
+    <div class="status-pill">
+      <span></span>
+      API + SQLite
+    </div>
+  </section>
+
+  <section class="metrics" aria-label="Resumo das tarefas">
+    <div>
+      <strong>{{ pendentesCount() }}</strong>
+      <span>Pendentes</span>
+    </div>
+    <div>
+      <strong>{{ compromissosCount() }}</strong>
+      <span>Compromissos</span>
+    </div>
+    <div>
+      <strong>{{ concluidasCount() }}</strong>
+      <span>Concluidos</span>
+    </div>
+  </section>
+
+  <form class="composer" [formGroup]="form" (ngSubmit)="createTarefa()">
+    <div class="section-title">
+      <h2>Nova tarefa</h2>
+      <span>Manual</span>
+    </div>
+
+    <label>
+      <span>Titulo</span>
+      <input type="text" formControlName="titulo" placeholder="Revisar pauta da reuniao">
+    </label>
+
+    <label>
+      <span>Descricao</span>
+      <textarea formControlName="descricao" rows="3" placeholder="Detalhes, contexto ou proximos passos"></textarea>
+    </label>
+
+    <div class="mode-row" role="group" aria-label="Tipo de tarefa">
+      <label>
+        <input type="radio" formControlName="tipo" value="tarefa">
+        <span>Tarefa</span>
+      </label>
+      <label>
+        <input type="radio" formControlName="tipo" value="compromisso">
+        <span>Compromisso</span>
+      </label>
+      <label>
+        <input type="radio" formControlName="tipo" value="lembrete">
+        <span>Lembrete</span>
+      </label>
+    </div>
+
+    <button type="submit">Salvar tarefa</button>
+  </form>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  <section class="list" aria-label="Tarefas">
+    <div class="section-title">
+      <h2>Agenda</h2>
+      <button type="button" class="refresh-button" (click)="loadTarefas()">Atualizar</button>
+    </div>
+
+    @if (loading()) {
+      <p class="empty">Carregando...</p>
+    } @else if (tarefas().length === 0) {
+      <p class="empty">Nenhuma tarefa ainda.</p>
+    } @else {
+      @for (tarefa of tarefas(); track tarefa.id) {
+        <article class="tarefa" [class.done]="tarefa.situacao === 'concluida'">
+          <div>
+            <div class="tarefa-meta">
+              <span class="tag">{{ tipoLabels[tarefa.tipo] }}</span>
+              <span class="source">{{ tarefa.origem === 'whatsapp' ? 'WhatsApp' : 'Manual' }}</span>
+            </div>
+            <h2>{{ tarefa.titulo }}</h2>
+            <p>{{ tarefa.descricao }}</p>
+            <small>
+              @if (tarefa.contato) {
+                <span>{{ tarefa.contato }} - </span>
+              }
+              <span>{{ tarefa.criadoEm | date:'dd/MM HH:mm' }}</span>
+            </small>
+          </div>
+
+          @if (tarefa.situacao === 'pendente') {
+            <button type="button" class="icon-button" (click)="complete(tarefa)" aria-label="Concluir tarefa">
+              OK
+            </button>
+          }
+        </article>
+      }
+    }
+  </section>
+</main>
