@@ -8,6 +8,7 @@ export interface Tarefa {
   origem: "manual" | "whatsapp";
   contato?: string;
   prazo?: string;
+  linkReuniao?: string;
   situacao: "pendente" | "concluida";
   criadoEm: string;
   atualizadoEm: string;
@@ -18,4 +19,6 @@ export interface TarefaRascunho {
   descricao: string;
   tipo: TarefaTipo;
   origem: "manual";
+  prazo?: string;
+  linkReuniao?: string;
 }

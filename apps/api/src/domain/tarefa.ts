@@ -10,6 +10,7 @@ export interface Tarefa {
   origem: "manual" | "whatsapp";
   contato?: string;
   prazo?: string;
+  linkReuniao?: string;
   situacao: TarefaSituacao;
   criadoEm: string;
   atualizadoEm: string;
@@ -22,4 +23,5 @@ export interface TarefaRascunho {
   origem: Tarefa["origem"];
   contato?: string;
   prazo?: string;
+  linkReuniao?: string;
 }

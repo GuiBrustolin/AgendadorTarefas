@@ -6,25 +6,39 @@
       <p class="subtitle">Organize tarefas, compromissos e lembretes em um fluxo simples.</p>
     </div>
 
-    <div class="status-pill">
-      <span></span>
-      API + SQLite
+    <div class="hero-actions">
+      <button
+        type="button"
+        class="theme-toggle"
+        (click)="toggleTheme()"
+        [attr.aria-label]="theme() === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'"
+        [attr.title]="theme() === 'dark' ? 'Tema claro' : 'Tema escuro'"
+      >
+        <span aria-hidden="true" class="theme-toggle-track">
+          <span></span>
+        </span>
+        <strong>{{ theme() === 'dark' ? 'Claro' : 'Escuro' }}</strong>
+      </button>
     </div>
   </section>
 
-  <section class="metrics" aria-label="Resumo das tarefas">
-    <div>
-      <strong>{{ pendentesCount() }}</strong>
-      <span>Pendentes</span>
-    </div>
-    <div>
-      <strong>{{ compromissosCount() }}</strong>
+  <section class="metrics" aria-label="Paineis da agenda">
+    <button type="button" class="metric-card" [class.active]="selectedPanel() === 'tarefa'" (click)="selectPanel('tarefa')">
+      <strong>{{ tarefasPendentesCount() }}</strong>
+      <span>Tarefas</span>
+    </button>
+    <button type="button" class="metric-card" [class.active]="selectedPanel() === 'compromisso'" (click)="selectPanel('compromisso')">
+      <strong>{{ compromissosPendentesCount() }}</strong>
       <span>Compromissos</span>
-    </div>
-    <div>
+    </button>
+    <button type="button" class="metric-card" [class.active]="selectedPanel() === 'lembrete'" (click)="selectPanel('lembrete')">
+      <strong>{{ lembretesPendentesCount() }}</strong>
+      <span>Lembretes</span>
+    </button>
+    <button type="button" class="metric-card done-panel" [class.active]="selectedPanel() === 'concluida'" (click)="selectPanel('concluida')">
       <strong>{{ concluidasCount() }}</strong>
       <span>Concluidos</span>
-    </div>
+    </button>
   </section>
 
   <form class="composer" [formGroup]="form" (ngSubmit)="createTarefa()">
@@ -43,6 +57,18 @@
       <textarea formControlName="descricao" rows="3" placeholder="Detalhes, contexto ou proximos passos"></textarea>
     </label>
 
+    <div class="form-grid">
+      <label>
+        <span>Data e hora</span>
+        <input type="datetime-local" formControlName="prazoLocal">
+      </label>
+
+      <label>
+        <span>Link da reuniao</span>
+        <input type="url" formControlName="linkReuniao" placeholder="https://meet.google.com/...">
+      </label>
+    </div>
+
     <div class="mode-row" role="group" aria-label="Tipo de tarefa">
       <label>
         <input type="radio" formControlName="tipo" value="tarefa">
@@ -58,25 +84,25 @@
       </label>
     </div>
 
-    <button type="submit">Salvar tarefa</button>
+    <button type="submit" class="primary-button">Salvar tarefa</button>
   </form>
 
   @if (error()) {
     <p class="error">{{ error() }}</p>
   }
 
-  <section class="list" aria-label="Tarefas">
+  <section class="list" aria-label="Agenda">
     <div class="section-title">
-      <h2>Agenda</h2>
+      <h2>{{ selectedPanelTitle() }}</h2>
       <button type="button" class="refresh-button" (click)="loadTarefas()">Atualizar</button>
     </div>
 
     @if (loading()) {
       <p class="empty">Carregando...</p>
-    } @else if (tarefas().length === 0) {
-      <p class="empty">Nenhuma tarefa ainda.</p>
+    } @else if (visibleTarefas().length === 0) {
+      <p class="empty">Nenhum item neste painel.</p>
     } @else {
-      @for (tarefa of tarefas(); track tarefa.id) {
+      @for (tarefa of visibleTarefas(); track tarefa.id) {
         <article class="tarefa" [class.done]="tarefa.situacao === 'concluida'">
           <div>
             <div class="tarefa-meta">
@@ -85,16 +111,23 @@
             </div>
             <h2>{{ tarefa.titulo }}</h2>
             <p>{{ tarefa.descricao }}</p>
-            <small>
-              @if (tarefa.contato) {
-                <span>{{ tarefa.contato }} - </span>
+            <small class="details">
+              @if (tarefa.prazo) {
+                <span>{{ tarefa.prazo | date:'dd/MM/yyyy HH:mm' }}</span>
+              } @else {
+                <span>Criado em {{ tarefa.criadoEm | date:'dd/MM HH:mm' }}</span>
               }
-              <span>{{ tarefa.criadoEm | date:'dd/MM HH:mm' }}</span>
+              @if (tarefa.contato) {
+                <span>{{ tarefa.contato }}</span>
+              }
+              @if (tarefa.linkReuniao) {
+                <a [href]="tarefa.linkReuniao" target="_blank" rel="noreferrer">Abrir reuniao</a>
+              }
             </small>
           </div>
 
           @if (tarefa.situacao === 'pendente') {
-            <button type="button" class="icon-button" (click)="complete(tarefa)" aria-label="Concluir tarefa">
+            <button type="button" class="icon-button" (click)="complete(tarefa)" aria-label="Concluir tarefa" title="Concluir">
               OK
             </button>
           }

@@ -26,7 +26,7 @@ Quando o provedor for escolhido, crie um adaptador que traduza o payload real pa
 
 No Android, o banco precisa rodar dentro do app. Por isso o app usa SQLite local via Capacitor. O schema mobile fica em [db/mobile/schema.sql](../db/mobile/schema.sql).
 
-A tabela `tarefas` guarda:
+A tabela `TBTAREFAS` guarda:
 
 - `tipo`: `tarefa`, `compromisso` ou `lembrete`.
 - `origem`: `manual` ou `whatsapp`.
@@ -35,6 +35,19 @@ A tabela `tarefas` guarda:
 - `prazo`: data futura quando a IA conseguir extrair essa informacao.
 
 Com `DATABASE_URL` configurada, a API inicializa o schema PostgreSQL ao subir. Sem `DATABASE_URL`, ela usa memoria apenas para desenvolvimento rapido. Esse backend nao substitui o SQLite do Android; ele serve para integracoes e sincronizacao.
+
+## Padrao de nomes SQL
+
+Os objetos de banco seguem prefixos fixos:
+
+- `TB` para tabelas, como `TBTAREFAS`.
+- `TG` para triggers, como `TGTAREFAS_ATUALIZAR_DATA`.
+- `PC` para procedures, como `PCGRAVATAREFAS`.
+- `FN` para funcoes, como `FNTOTALTAREFASPENDENTES`.
+- `VW` para views, como `VWTAREFASPENDENTES`.
+- `IX` para indices, como `IXTBTAREFAS_SITUACAO_CRIADO_EM`.
+
+No SQLite local do Android, procedures nao existem. Quando essa regra for necessaria, ela deve entrar no PostgreSQL do backend ou na camada de servico do app.
 
 ## Proximos passos tecnicos
 

@@ -11,6 +11,7 @@ interface TarefaRow {
   origem: "manual" | "whatsapp";
   contato: string | null;
   prazo: Date | string | null;
+  link_reuniao: string | null;
   situacao: TarefaSituacao;
   criado_em: Date | string;
   atualizado_em: Date | string;
@@ -21,7 +22,7 @@ export class PostgresTarefaRepository implements TarefaStore {
 
   async init(): Promise<void> {
     await this.sql`
-      create table if not exists usuarios (
+      create table if not exists TBUSUARIOS (
         id uuid primary key,
         nome text not null,
         telefone text unique,
@@ -32,15 +33,16 @@ export class PostgresTarefaRepository implements TarefaStore {
     `;
 
     await this.sql`
-      create table if not exists tarefas (
+      create table if not exists TBTAREFAS (
         id uuid primary key,
-        usuario_id uuid references usuarios(id),
+        usuario_id uuid references TBUSUARIOS(id),
         titulo text not null,
         descricao text not null,
         tipo text not null check (tipo in ('tarefa', 'compromisso', 'lembrete')),
         origem text not null check (origem in ('manual', 'whatsapp')),
         contato text,
         prazo timestamptz,
+        link_reuniao text,
         situacao text not null check (situacao in ('pendente', 'concluida')),
         criado_em timestamptz not null default now(),
         atualizado_em timestamptz not null default now()
@@ -48,20 +50,25 @@ export class PostgresTarefaRepository implements TarefaStore {
     `;
 
     await this.sql`
-      create index if not exists tarefas_situacao_criado_em_idx
-      on tarefas (situacao, criado_em desc)
+      alter table TBTAREFAS
+      add column if not exists link_reuniao text
     `;
 
     await this.sql`
-      create index if not exists tarefas_usuario_id_criado_em_idx
-      on tarefas (usuario_id, criado_em desc)
+      create index if not exists IXTBTAREFAS_SITUACAO_CRIADO_EM
+      on TBTAREFAS (situacao, criado_em desc)
+    `;
+
+    await this.sql`
+      create index if not exists IXTBTAREFAS_USUARIO_ID_CRIADO_EM
+      on TBTAREFAS (usuario_id, criado_em desc)
     `;
   }
 
   async listar(): Promise<Tarefa[]> {
     const rows = await this.sql`
-      select id, titulo, descricao, tipo, origem, contato, prazo, situacao, criado_em, atualizado_em
-      from tarefas
+      select id, titulo, descricao, tipo, origem, contato, prazo, link_reuniao, situacao, criado_em, atualizado_em
+      from TBTAREFAS
       order by criado_em desc
     ` as TarefaRow[];
 
@@ -71,7 +78,7 @@ export class PostgresTarefaRepository implements TarefaStore {
   async criar(rascunho: TarefaRascunho): Promise<Tarefa> {
     const id = randomUUID();
     const rows = await this.sql`
-      insert into tarefas (id, titulo, descricao, tipo, origem, contato, prazo, situacao)
+      insert into TBTAREFAS (id, titulo, descricao, tipo, origem, contato, prazo, link_reuniao, situacao)
       values (
         ${id},
         ${rascunho.titulo},
@@ -80,9 +87,10 @@ export class PostgresTarefaRepository implements TarefaStore {
         ${rascunho.origem},
         ${rascunho.contato ?? null},
         ${rascunho.prazo ?? null},
+        ${rascunho.linkReuniao ?? null},
         'pendente'
       )
-      returning id, titulo, descricao, tipo, origem, contato, prazo, situacao, criado_em, atualizado_em
+      returning id, titulo, descricao, tipo, origem, contato, prazo, link_reuniao, situacao, criado_em, atualizado_em
     ` as TarefaRow[];
 
     return this.toTarefa(rows[0]);
@@ -90,10 +98,10 @@ export class PostgresTarefaRepository implements TarefaStore {
 
   async concluir(id: string): Promise<Tarefa | undefined> {
     const rows = await this.sql`
-      update tarefas
+      update TBTAREFAS
       set situacao = 'concluida', atualizado_em = now()
       where id = ${id}
-      returning id, titulo, descricao, tipo, origem, contato, prazo, situacao, criado_em, atualizado_em
+      returning id, titulo, descricao, tipo, origem, contato, prazo, link_reuniao, situacao, criado_em, atualizado_em
     ` as TarefaRow[];
 
     const [row] = rows;
@@ -109,6 +117,7 @@ export class PostgresTarefaRepository implements TarefaStore {
       origem: row.origem,
       contato: row.contato ?? undefined,
       prazo: row.prazo ? new Date(row.prazo).toISOString() : undefined,
+      linkReuniao: row.link_reuniao ?? undefined,
       situacao: row.situacao,
       criadoEm: new Date(row.criado_em).toISOString(),
       atualizadoEm: new Date(row.atualizado_em).toISOString()

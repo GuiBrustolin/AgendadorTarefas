@@ -8,7 +8,7 @@ const DATABASE_NAME = "agendador_tarefas";
 const SCHEMA = `
   PRAGMA foreign_keys = ON;
 
-  CREATE TABLE IF NOT EXISTS usuarios (
+  CREATE TABLE IF NOT EXISTS TBUSUARIOS (
     id TEXT PRIMARY KEY,
     nome TEXT NOT NULL,
     telefone TEXT UNIQUE,
@@ -17,25 +17,26 @@ const SCHEMA = `
     atualizado_em TEXT NOT NULL
   );
 
-  CREATE TABLE IF NOT EXISTS tarefas (
+  CREATE TABLE IF NOT EXISTS TBTAREFAS (
     id TEXT PRIMARY KEY,
-    usuario_id TEXT REFERENCES usuarios(id),
+    usuario_id TEXT REFERENCES TBUSUARIOS(id),
     titulo TEXT NOT NULL,
     descricao TEXT NOT NULL,
     tipo TEXT NOT NULL CHECK (tipo IN ('tarefa', 'compromisso', 'lembrete')),
     origem TEXT NOT NULL CHECK (origem IN ('manual', 'whatsapp')),
     contato TEXT,
     prazo TEXT,
+    link_reuniao TEXT,
     situacao TEXT NOT NULL CHECK (situacao IN ('pendente', 'concluida')),
     criado_em TEXT NOT NULL,
     atualizado_em TEXT NOT NULL
   );
 
-  CREATE INDEX IF NOT EXISTS tarefas_situacao_criado_em_idx
-  ON tarefas (situacao, criado_em DESC);
+  CREATE INDEX IF NOT EXISTS IXTBTAREFAS_SITUACAO_CRIADO_EM
+  ON TBTAREFAS (situacao, criado_em DESC);
 
-  CREATE INDEX IF NOT EXISTS tarefas_usuario_id_criado_em_idx
-  ON tarefas (usuario_id, criado_em DESC);
+  CREATE INDEX IF NOT EXISTS IXTBTAREFAS_USUARIO_ID_CRIADO_EM
+  ON TBTAREFAS (usuario_id, criado_em DESC);
 `;
 
 type TarefaRow = Record<string, string | null>;
@@ -52,9 +53,9 @@ export class LocalTarefaDatabaseService {
   async listar(): Promise<Tarefa[]> {
     const db = await this.getConnection();
     const result = await db.query(`
-      SELECT id, titulo, descricao, tipo, origem, contato, prazo, situacao, criado_em, atualizado_em
-      FROM tarefas
-      ORDER BY criado_em DESC
+      SELECT id, titulo, descricao, tipo, origem, contato, prazo, link_reuniao, situacao, criado_em, atualizado_em
+      FROM TBTAREFAS
+      ORDER BY situacao ASC, criado_em DESC
     `);
 
     return (result.values ?? []).map((row) => this.toTarefa(row as TarefaRow));
@@ -69,20 +70,24 @@ export class LocalTarefaDatabaseService {
       descricao: rascunho.descricao,
       tipo: rascunho.tipo,
       origem: rascunho.origem,
+      prazo: rascunho.prazo,
+      linkReuniao: rascunho.linkReuniao,
       situacao: "pendente",
       criadoEm: now,
       atualizadoEm: now
     };
 
     await db.run(
-      `INSERT INTO tarefas (id, titulo, descricao, tipo, origem, situacao, criado_em, atualizado_em)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO TBTAREFAS (id, titulo, descricao, tipo, origem, prazo, link_reuniao, situacao, criado_em, atualizado_em)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         tarefa.id,
         tarefa.titulo,
         tarefa.descricao,
         tarefa.tipo,
         tarefa.origem,
+        tarefa.prazo ?? null,
+        tarefa.linkReuniao ?? null,
         tarefa.situacao,
         tarefa.criadoEm,
         tarefa.atualizadoEm
@@ -96,13 +101,13 @@ export class LocalTarefaDatabaseService {
     const db = await this.getConnection();
     const atualizadoEm = new Date().toISOString();
     await db.run(
-      `UPDATE tarefas SET situacao = 'concluida', atualizado_em = ? WHERE id = ?`,
+      `UPDATE TBTAREFAS SET situacao = 'concluida', atualizado_em = ? WHERE id = ?`,
       [atualizadoEm, id]
     );
 
     const result = await db.query(
-      `SELECT id, titulo, descricao, tipo, origem, contato, prazo, situacao, criado_em, atualizado_em
-       FROM tarefas
+      `SELECT id, titulo, descricao, tipo, origem, contato, prazo, link_reuniao, situacao, criado_em, atualizado_em
+       FROM TBTAREFAS
        WHERE id = ?`,
       [id]
     );
@@ -128,7 +133,16 @@ export class LocalTarefaDatabaseService {
 
     await db.open();
     await db.execute(SCHEMA);
+    await this.ensureColumns(db);
     return db;
+  }
+
+  private async ensureColumns(db: SQLiteDBConnection): Promise<void> {
+    const result = await db.query("PRAGMA table_info(TBTAREFAS)");
+    const columns = new Set((result.values ?? []).map((row) => String((row as Record<string, unknown>)["name"])));
+    if (!columns.has("link_reuniao")) {
+      await db.execute("ALTER TABLE TBTAREFAS ADD COLUMN link_reuniao TEXT");
+    }
   }
 
   private toTarefa(row: TarefaRow): Tarefa {
@@ -140,6 +154,7 @@ export class LocalTarefaDatabaseService {
       origem: row["origem"] === "whatsapp" ? "whatsapp" : "manual",
       contato: row["contato"] ?? undefined,
       prazo: row["prazo"] ?? undefined,
+      linkReuniao: row["link_reuniao"] ?? undefined,
       situacao: row["situacao"] === "concluida" ? "concluida" : "pendente",
       criadoEm: String(row["criado_em"]),
       atualizadoEm: String(row["atualizado_em"])
