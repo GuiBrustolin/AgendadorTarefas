@@ -34,10 +34,10 @@ A API cria as tabelas necessarias automaticamente quando `DATABASE_URL` estiver 
 
 As tabelas e colunas foram definidas em portugues do Brasil:
 
-- `usuarios`: dados basicos do usuario.
-- `tarefas`: tarefas, compromissos e lembretes.
+- `TBUSUARIOS`: dados basicos do usuario.
+- `TBTAREFAS`: tarefas, compromissos e lembretes.
 
-Colunas principais de `tarefas`: `titulo`, `descricao`, `tipo`, `origem`, `contato`, `prazo`, `situacao`, `criado_em`, `atualizado_em`.
+Colunas principais de `TBTAREFAS`: `titulo`, `descricao`, `tipo`, `origem`, `contato`, `prazo`, `link_reuniao`, `situacao`, `criado_em`, `atualizado_em`.
 
 No APK Android, o banco principal e SQLite local. O schema espelhado fica em [db/mobile/schema.sql](db/mobile/schema.sql).
 
@@ -69,4 +69,20 @@ npm run android:sync
 npm run android:open
 ```
 
-Para compilar APK localmente com Gradle, a maquina tambem precisa de JDK 17+ e Android SDK configurado em `ANDROID_HOME` ou em `apps/mobile/android/local.properties`.
+Para compilar APK localmente com Gradle, a maquina tambem precisa de JDK 21 e Android SDK configurado em `ANDROID_HOME` ou em `apps/mobile/android/local.properties`.
+
+O APK debug fica em:
+
+```text
+apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+## Continuidade com Codex/Nexo
+
+Em outra maquina, depois de clonar o repositorio, peça para o Codex/Nexo ler:
+
+- [docs/architecture.md](docs/architecture.md)
+- [docs/mobile-database.md](docs/mobile-database.md)
+- [README.md](README.md)
+
+Esses arquivos guardam o contexto principal do projeto, decisoes tecnicas, padroes de banco e estado atual.
