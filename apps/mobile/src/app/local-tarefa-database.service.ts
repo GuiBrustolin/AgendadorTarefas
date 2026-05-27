@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
 import { Capacitor } from "@capacitor/core";
 import { CapacitorSQLite, SQLiteConnection, SQLiteDBConnection } from "@capacitor-community/sqlite";
-import { Tarefa, TarefaRascunho, TarefaTipo } from "./tarefas.model";
+import { Tarefa, TarefaAtualizacao, TarefaRascunho, TarefaTipo } from "./tarefas.model";
 
 const DATABASE_NAME = "agendador_tarefas";
 
@@ -118,6 +118,44 @@ export class LocalTarefaDatabaseService {
     }
 
     return this.toTarefa(row);
+  }
+
+  async atualizar(id: string, alteracao: TarefaAtualizacao): Promise<Tarefa> {
+    const db = await this.getConnection();
+    const atualizadoEm = new Date().toISOString();
+    await db.run(
+      `UPDATE TBTAREFAS
+       SET titulo = ?, descricao = ?, tipo = ?, prazo = ?, link_reuniao = ?, atualizado_em = ?
+       WHERE id = ?`,
+      [
+        alteracao.titulo,
+        alteracao.descricao,
+        alteracao.tipo,
+        alteracao.prazo ?? null,
+        alteracao.linkReuniao ?? null,
+        atualizadoEm,
+        id
+      ]
+    );
+
+    const result = await db.query(
+      `SELECT id, titulo, descricao, tipo, origem, contato, prazo, link_reuniao, situacao, criado_em, atualizado_em
+       FROM TBTAREFAS
+       WHERE id = ?`,
+      [id]
+    );
+
+    const row = result.values?.[0] as TarefaRow | undefined;
+    if (!row) {
+      throw new Error("tarefa_nao_encontrada");
+    }
+
+    return this.toTarefa(row);
+  }
+
+  async excluir(id: string): Promise<void> {
+    const db = await this.getConnection();
+    await db.run("DELETE FROM TBTAREFAS WHERE id = ?", [id]);
   }
 
   private async getConnection(): Promise<SQLiteDBConnection> {

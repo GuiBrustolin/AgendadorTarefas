@@ -3,7 +3,7 @@ import { Injectable, inject } from "@angular/core";
 import { Capacitor } from "@capacitor/core";
 import { from } from "rxjs";
 import { LocalTarefaDatabaseService } from "./local-tarefa-database.service";
-import { Tarefa, TarefaRascunho } from "./tarefas.model";
+import { Tarefa, TarefaAtualizacao, TarefaRascunho } from "./tarefas.model";
 
 @Injectable({ providedIn: "root" })
 export class TarefasService {
@@ -35,5 +35,21 @@ export class TarefasService {
     }
 
     return this.http.patch<Tarefa>(`${this.apiBaseUrl}/tarefas/${id}/concluir`, {});
+  }
+
+  update(id: string, changes: TarefaAtualizacao) {
+    if (this.localDatabase.isEnabled()) {
+      return from(this.localDatabase.atualizar(id, changes));
+    }
+
+    return this.http.patch<Tarefa>(`${this.apiBaseUrl}/tarefas/${id}`, changes);
+  }
+
+  delete(id: string) {
+    if (this.localDatabase.isEnabled()) {
+      return from(this.localDatabase.excluir(id));
+    }
+
+    return this.http.delete<void>(`${this.apiBaseUrl}/tarefas/${id}`);
   }
 }

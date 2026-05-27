@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { Tarefa, TarefaRascunho } from "../domain/tarefa.js";
+import type { Tarefa, TarefaAtualizacao, TarefaRascunho } from "../domain/tarefa.js";
 import type { TarefaStore } from "./tarefa-store.js";
 
 export class TarefaRepository implements TarefaStore {
@@ -37,5 +37,25 @@ export class TarefaRepository implements TarefaStore {
 
     this.tarefas.set(id, updated);
     return updated;
+  }
+
+  async atualizar(id: string, alteracao: TarefaAtualizacao): Promise<Tarefa | undefined> {
+    const tarefa = this.tarefas.get(id);
+    if (!tarefa) {
+      return undefined;
+    }
+
+    const updated: Tarefa = {
+      ...tarefa,
+      ...alteracao,
+      atualizadoEm: new Date().toISOString()
+    };
+
+    this.tarefas.set(id, updated);
+    return updated;
+  }
+
+  async excluir(id: string): Promise<boolean> {
+    return this.tarefas.delete(id);
   }
 }

@@ -41,52 +41,6 @@
     </button>
   </section>
 
-  <form class="composer" [formGroup]="form" (ngSubmit)="createTarefa()">
-    <div class="section-title">
-      <h2>Nova tarefa</h2>
-      <span>Manual</span>
-    </div>
-
-    <label>
-      <span>Titulo</span>
-      <input type="text" formControlName="titulo" placeholder="Revisar pauta da reuniao">
-    </label>
-
-    <label>
-      <span>Descricao</span>
-      <textarea formControlName="descricao" rows="3" placeholder="Detalhes, contexto ou proximos passos"></textarea>
-    </label>
-
-    <div class="form-grid">
-      <label>
-        <span>Data e hora</span>
-        <input type="datetime-local" formControlName="prazoLocal">
-      </label>
-
-      <label>
-        <span>Link da reuniao</span>
-        <input type="url" formControlName="linkReuniao" placeholder="https://meet.google.com/...">
-      </label>
-    </div>
-
-    <div class="mode-row" role="group" aria-label="Tipo de tarefa">
-      <label>
-        <input type="radio" formControlName="tipo" value="tarefa">
-        <span>Tarefa</span>
-      </label>
-      <label>
-        <input type="radio" formControlName="tipo" value="compromisso">
-        <span>Compromisso</span>
-      </label>
-      <label>
-        <input type="radio" formControlName="tipo" value="lembrete">
-        <span>Lembrete</span>
-      </label>
-    </div>
-
-    <button type="submit" class="primary-button">Salvar tarefa</button>
-  </form>
-
   @if (error()) {
     <p class="error">{{ error() }}</p>
   }
@@ -103,36 +57,178 @@
       <p class="empty">Nenhum item neste painel.</p>
     } @else {
       @for (tarefa of visibleTarefas(); track tarefa.id) {
-        <article class="tarefa" [class.done]="tarefa.situacao === 'concluida'">
-          <div>
-            <div class="tarefa-meta">
-              <span class="tag">{{ tipoLabels[tarefa.tipo] }}</span>
-              <span class="source">{{ tarefa.origem === 'whatsapp' ? 'WhatsApp' : 'Manual' }}</span>
-            </div>
-            <h2>{{ tarefa.titulo }}</h2>
-            <p>{{ tarefa.descricao }}</p>
-            <small class="details">
-              @if (tarefa.prazo) {
-                <span>{{ tarefa.prazo | date:'dd/MM/yyyy HH:mm' }}</span>
-              } @else {
-                <span>Criado em {{ tarefa.criadoEm | date:'dd/MM HH:mm' }}</span>
-              }
-              @if (tarefa.contato) {
-                <span>{{ tarefa.contato }}</span>
-              }
-              @if (tarefa.linkReuniao) {
-                <a [href]="tarefa.linkReuniao" target="_blank" rel="noreferrer">Abrir reuniao</a>
-              }
-            </small>
-          </div>
-
+        <div class="tarefa-row" [class.actions-open]="tarefa.situacao === 'pendente' && openedActionId() === tarefa.id">
           @if (tarefa.situacao === 'pendente') {
-            <button type="button" class="icon-button" (click)="complete(tarefa)" aria-label="Concluir tarefa" title="Concluir">
-              OK
-            </button>
+            <div class="tarefa-actions" aria-hidden="false">
+              <button type="button" class="edit-action" (click)="openEditComposer(tarefa)">Alterar</button>
+              <button type="button" class="delete-action" (click)="deleteTarefa(tarefa)">Excluir</button>
+            </div>
           }
-        </article>
+
+          <article
+            class="tarefa"
+            [class.done]="tarefa.situacao === 'concluida'"
+            (pointerdown)="onCardPointerStart($event, tarefa)"
+            (pointerup)="onCardPointerEnd($event, tarefa)"
+            (pointercancel)="closeActions()"
+          >
+            <div (click)="openedActionId() === tarefa.id ? closeActions() : null">
+              <div class="tarefa-meta">
+                <span class="tag">{{ tipoLabels[tarefa.tipo] }}</span>
+                <span class="source">{{ tarefa.origem === 'whatsapp' ? 'WhatsApp' : 'Manual' }}</span>
+              </div>
+              <h2>{{ tarefa.titulo }}</h2>
+              <p>{{ tarefa.descricao }}</p>
+              <small class="details">
+                @if (tarefa.prazo) {
+                  <span>{{ tarefa.prazo | date:'dd/MM/yyyy HH:mm' }}</span>
+                } @else {
+                  <span>Criado em {{ tarefa.criadoEm | date:'dd/MM HH:mm' }}</span>
+                }
+                @if (tarefa.contato) {
+                  <span>{{ tarefa.contato }}</span>
+                }
+                @if (tarefa.linkReuniao) {
+                  <a [href]="tarefa.linkReuniao" target="_blank" rel="noreferrer">Abrir reuniao</a>
+                }
+              </small>
+            </div>
+
+            @if (tarefa.situacao === 'pendente') {
+              <button type="button" class="icon-button" (click)="complete(tarefa)" aria-label="Concluir tarefa" title="Concluir">
+                OK
+              </button>
+            }
+          </article>
+        </div>
       }
     }
   </section>
+
+  <button type="button" class="fab" (click)="openComposer()" aria-label="Nova tarefa" title="Nova tarefa">+</button>
+
+  @if (isComposerOpen()) {
+    <div class="modal-backdrop" (click)="closeComposer()">
+      <section class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="nova-tarefa-title" (click)="$event.stopPropagation()">
+        <form class="composer" [formGroup]="form" (ngSubmit)="createTarefa()">
+          <div class="section-title">
+            <h2 id="nova-tarefa-title">{{ composerTitle() }}</h2>
+            <button type="button" class="close-button" (click)="closeComposer()" aria-label="Fechar" title="Fechar">X</button>
+          </div>
+
+          <label>
+            <span>Titulo</span>
+            <input type="text" formControlName="titulo" placeholder="Revisar pauta da reuniao">
+          </label>
+
+          <label>
+            <span>Descricao</span>
+            <textarea formControlName="descricao" rows="3" placeholder="Detalhes, contexto ou proximos passos"></textarea>
+          </label>
+
+          <div class="form-grid">
+            <div class="field-block">
+              <span>Data e hora</span>
+              <button type="button" class="date-trigger" (click)="openPrazoPicker()">
+                <strong>{{ prazoLabel() }}</strong>
+                <span>Alterar</span>
+              </button>
+
+              @if (isPrazoPickerOpen()) {
+                <div class="date-picker-panel">
+                  <label>
+                    <span>Dia</span>
+                    <select [value]="prazoDia()" (change)="setPrazoDia($any($event.target).value)">
+                      @for (dia of dias; track dia) {
+                        <option [value]="dia">{{ pad(dia) }}</option>
+                      }
+                    </select>
+                  </label>
+
+                  <label>
+                    <span>Mes</span>
+                    <select [value]="prazoMes()" (change)="setPrazoMes($any($event.target).value)">
+                      @for (mes of meses; track mes; let index = $index) {
+                        <option [value]="index + 1">{{ mes }}</option>
+                      }
+                    </select>
+                  </label>
+
+                  <label>
+                    <span>Ano</span>
+                    <select [value]="prazoAno()" (change)="setPrazoAno($any($event.target).value)">
+                      @for (ano of anos; track ano) {
+                        <option [value]="ano">{{ ano }}</option>
+                      }
+                    </select>
+                  </label>
+
+                  <label>
+                    <span>Hora</span>
+                    <select [value]="prazoHora()" (change)="setPrazoHora($any($event.target).value)">
+                      @for (hora of horas; track hora) {
+                        <option [value]="hora">{{ pad(hora) }}</option>
+                      }
+                    </select>
+                  </label>
+
+                  <label>
+                    <span>Minuto</span>
+                    <select [value]="prazoMinuto()" (change)="setPrazoMinuto($any($event.target).value)">
+                      @for (minuto of minutos; track minuto) {
+                        <option [value]="minuto">{{ pad(minuto) }}</option>
+                      }
+                    </select>
+                  </label>
+
+                  <div class="date-picker-actions">
+                    <button type="button" class="secondary-button" (click)="clearPrazo()">Limpar</button>
+                    <button type="button" class="apply-button" (click)="applyPrazo()">Aplicar</button>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <label>
+              <span>Link da reuniao</span>
+              <input type="url" formControlName="linkReuniao" placeholder="https://meet.google.com/...">
+            </label>
+          </div>
+
+          <div class="mode-row" role="group" aria-label="Tipo de tarefa">
+            <label>
+              <input type="radio" formControlName="tipo" value="tarefa">
+              <span>Tarefa</span>
+            </label>
+            <label>
+              <input type="radio" formControlName="tipo" value="compromisso">
+              <span>Compromisso</span>
+            </label>
+            <label>
+              <input type="radio" formControlName="tipo" value="lembrete">
+              <span>Lembrete</span>
+            </label>
+          </div>
+
+          <button type="submit" class="primary-button">{{ editingTarefa() ? 'Salvar alteracao' : 'Salvar tarefa' }}</button>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (deleteCandidate(); as tarefaParaExcluir) {
+    <div class="modal-backdrop confirm-backdrop" (click)="cancelDelete()">
+      <section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="excluir-tarefa-title" (click)="$event.stopPropagation()">
+        <div class="confirm-icon" aria-hidden="true">!</div>
+        <div>
+          <h2 id="excluir-tarefa-title">Excluir tarefa?</h2>
+          <p>Essa acao remove "{{ tarefaParaExcluir.titulo }}" da sua agenda. Depois disso, ela nao aparecera mais nos paineis.</p>
+        </div>
+        <div class="confirm-actions">
+          <button type="button" class="secondary-button" (click)="cancelDelete()">Cancelar</button>
+          <button type="button" class="danger-button" (click)="confirmDelete()">Excluir</button>
+        </div>
+      </section>
+    </div>
+  }
 </main>

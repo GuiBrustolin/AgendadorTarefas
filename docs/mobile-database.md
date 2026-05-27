@@ -40,6 +40,8 @@ As tabelas e colunas usam portugues do Brasil: `titulo`, `descricao`, `tipo`, `o
 
 Quando `Capacitor.isNativePlatform()` for verdadeiro, o app grava e le as tarefas no SQLite local. Quando estiver no navegador, ele usa a API HTTP para facilitar desenvolvimento.
 
+O SQLite local tambem executa as operacoes de alteracao, conclusao e exclusao de tarefas dentro do APK. A tela revela as acoes de alteracao e exclusao ao arrastar um card para a esquerda.
+
 ## Proxima etapa
 
 Quando o WhatsApp estiver conectado, a API pode continuar interpretando mensagens com IA e devolver comandos estruturados para o app sincronizar com SQLite, ou gravar no backend e sincronizar depois. A regra principal e: a fonte local do APK deve continuar sendo SQLite.

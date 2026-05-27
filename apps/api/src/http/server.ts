@@ -2,7 +2,7 @@ import cors from "@fastify/cors";
 import Fastify from "fastify";
 import { createTarefaStore } from "../repositories/create-tarefa-store.js";
 import { TarefaAgent } from "../services/tarefa-agent.js";
-import { criarTarefaSchema, whatsappWebhookSchema } from "./schemas.js";
+import { atualizarTarefaSchema, criarTarefaSchema, whatsappWebhookSchema } from "./schemas.js";
 
 interface ServerOptions {
   logger?: boolean;
@@ -40,6 +40,29 @@ export async function buildServer(options: ServerOptions = {}) {
     }
 
     return tarefa;
+  });
+
+  server.patch<{ Params: { id: string } }>("/tarefas/:id", async (request, reply) => {
+    const parsed = atualizarTarefaSchema.safeParse(request.body);
+    if (!parsed.success) {
+      return reply.status(400).send({ error: "tarefa_invalida", issues: parsed.error.issues });
+    }
+
+    const tarefa = await tarefas.atualizar(request.params.id, parsed.data);
+    if (!tarefa) {
+      return reply.status(404).send({ error: "tarefa_nao_encontrada" });
+    }
+
+    return tarefa;
+  });
+
+  server.delete<{ Params: { id: string } }>("/tarefas/:id", async (request, reply) => {
+    const deleted = await tarefas.excluir(request.params.id);
+    if (!deleted) {
+      return reply.status(404).send({ error: "tarefa_nao_encontrada" });
+    }
+
+    return reply.status(204).send();
   });
 
   server.post("/webhooks/whatsapp", async (request, reply) => {

@@ -39,6 +39,17 @@ Atualize `README.md` quando mudar:
 
 Antes de commitar, valide se a memoria esta coerente com o codigo alterado. Nao espere o Guilherme pedir para atualizar a documentacao; faca isso como parte normal da entrega.
 
+## Rotina de fechamento
+
+Antes de subir mudancas para o GitHub:
+
+- validar `git status`;
+- rodar os testes e builds relevantes;
+- quando houver mudanca no app Android, gerar/sincronizar o APK debug;
+- informar o caminho do APK gerado;
+- confirmar se a memoria (`docs/architecture.md`, `docs/mobile-database.md` e `README.md`) esta coerente com o codigo;
+- deixar claro se ainda existe algo pendente no `git status`.
+
 ## Preferencias do projeto
 
 - Chamar o assistente de Nexo.

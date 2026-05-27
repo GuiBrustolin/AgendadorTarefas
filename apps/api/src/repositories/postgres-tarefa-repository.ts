@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Sql } from "postgres";
-import type { Tarefa, TarefaRascunho, TarefaSituacao, TarefaTipo } from "../domain/tarefa.js";
+import type { Tarefa, TarefaAtualizacao, TarefaRascunho, TarefaSituacao, TarefaTipo } from "../domain/tarefa.js";
 import type { TarefaStore } from "./tarefa-store.js";
 
 interface TarefaRow {
@@ -106,6 +106,34 @@ export class PostgresTarefaRepository implements TarefaStore {
 
     const [row] = rows;
     return row ? this.toTarefa(row) : undefined;
+  }
+
+  async atualizar(id: string, alteracao: TarefaAtualizacao): Promise<Tarefa | undefined> {
+    const rows = await this.sql`
+      update TBTAREFAS
+      set
+        titulo = ${alteracao.titulo},
+        descricao = ${alteracao.descricao},
+        tipo = ${alteracao.tipo},
+        prazo = ${alteracao.prazo ?? null},
+        link_reuniao = ${alteracao.linkReuniao ?? null},
+        atualizado_em = now()
+      where id = ${id}
+      returning id, titulo, descricao, tipo, origem, contato, prazo, link_reuniao, situacao, criado_em, atualizado_em
+    ` as TarefaRow[];
+
+    const [row] = rows;
+    return row ? this.toTarefa(row) : undefined;
+  }
+
+  async excluir(id: string): Promise<boolean> {
+    const rows = await this.sql`
+      delete from TBTAREFAS
+      where id = ${id}
+      returning id
+    ` as { id: string }[];
+
+    return rows.length > 0;
   }
 
   private toTarefa(row: TarefaRow): Tarefa {

@@ -30,6 +30,11 @@ Regra permanente: sempre que houver mudanca relevante no projeto, atualizar este
   - `Compromissos`: mostra somente compromissos pendentes.
   - `Lembretes`: mostra somente lembretes pendentes.
   - `Concluidos`: mostra todos os itens concluidos.
+- A lista do painel selecionado aparece logo abaixo dos paineis de controle.
+- A criacao manual de itens fica em um modal aberto pelo botao flutuante `+`, para nao empurrar a lista para baixo na tela inicial.
+- Os cards de tarefas podem ser arrastados para a esquerda para revelar as acoes `Alterar` e `Excluir`, exibidas uma abaixo da outra.
+- A acao `Alterar` reutiliza o modal de tarefa preenchido com os dados atuais. A acao `Excluir` abre uma confirmacao propria em portugues do Brasil antes de remover o item do SQLite local ou da API usada no navegador.
+- No painel `Concluidos`, os cards sao somente leitura e nao exibem as acoes `Alterar` e `Excluir`.
 - Ao concluir um item, ele sai do painel pendente e passa para `Concluidos`.
 - O formulario cria item manual com:
   - titulo;
@@ -37,6 +42,7 @@ Regra permanente: sempre que houver mudanca relevante no projeto, atualizar este
   - tipo: `tarefa`, `compromisso` ou `lembrete`;
   - data e hora opcional (`prazo`);
   - link de reuniao opcional (`linkReuniao` no TypeScript e `link_reuniao` no banco).
+- A escolha de data e hora no mobile usa um seletor proprio em portugues do Brasil, evitando textos em ingles do seletor nativo do Android/WebView.
 - O app abre links de reuniao salvos com `target="_blank"`.
 - O selo tecnico `API + SQLite` foi removido da interface porque nao e informacao relevante para o usuario final.
 

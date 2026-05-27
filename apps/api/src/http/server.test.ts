@@ -114,4 +114,60 @@ describe("tarefa API", () => {
     assert.equal(completeResponse.statusCode, 200);
     assert.equal(completeResponse.json().situacao, "concluida");
   });
+
+  it("updates a task", async () => {
+    const createResponse = await server.inject({
+      method: "POST",
+      url: "/tarefas",
+      payload: {
+        titulo: "Revisar agenda",
+        descricao: "Agenda antiga",
+        tipo: "tarefa",
+        origem: "manual"
+      }
+    });
+
+    const tarefa = createResponse.json();
+    const updateResponse = await server.inject({
+      method: "PATCH",
+      url: `/tarefas/${tarefa.id}`,
+      payload: {
+        titulo: "Revisar agenda atualizada",
+        descricao: "Agenda nova",
+        tipo: "compromisso"
+      }
+    });
+
+    assert.equal(updateResponse.statusCode, 200);
+    assert.equal(updateResponse.json().titulo, "Revisar agenda atualizada");
+    assert.equal(updateResponse.json().tipo, "compromisso");
+  });
+
+  it("deletes a task", async () => {
+    const createResponse = await server.inject({
+      method: "POST",
+      url: "/tarefas",
+      payload: {
+        titulo: "Excluir depois",
+        descricao: "Item temporario",
+        tipo: "tarefa",
+        origem: "manual"
+      }
+    });
+
+    const tarefa = createResponse.json();
+    const deleteResponse = await server.inject({
+      method: "DELETE",
+      url: `/tarefas/${tarefa.id}`
+    });
+
+    assert.equal(deleteResponse.statusCode, 204);
+
+    const listResponse = await server.inject({
+      method: "GET",
+      url: "/tarefas"
+    });
+
+    assert.equal(listResponse.json().length, 0);
+  });
 });

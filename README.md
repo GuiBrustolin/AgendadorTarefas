@@ -41,12 +41,24 @@ Colunas principais de `TBTAREFAS`: `titulo`, `descricao`, `tipo`, `origem`, `con
 
 No APK Android, o banco principal e SQLite local. O schema espelhado fica em [db/mobile/schema.sql](db/mobile/schema.sql).
 
-## Endpoints iniciais
+## App mobile
+
+O app exibe quatro paineis principais: `Tarefas`, `Compromissos`, `Lembretes` e `Concluidos`. A lista do painel selecionado aparece logo abaixo dos paineis.
+
+A criacao de tarefa acontece pelo botao flutuante `+`, que abre um modal. O mesmo modal e usado para alterar tarefas pendentes.
+
+Nos paineis de itens pendentes, arrastar um card para a esquerda revela as acoes `Alterar` e `Excluir`. A exclusao usa uma confirmacao propria em portugues do Brasil. No painel `Concluidos`, os cards sao somente leitura.
+
+O seletor de data e hora e proprio do app, em portugues do Brasil, para evitar textos em ingles do seletor nativo do Android/WebView.
+
+## Endpoints
 
 - `GET /health`
 - `GET /tarefas`
 - `POST /tarefas`
+- `PATCH /tarefas/:id`
 - `PATCH /tarefas/:id/concluir`
+- `DELETE /tarefas/:id`
 - `POST /webhooks/whatsapp`
 
 Enquanto o provedor real de WhatsApp nao estiver definido, o webhook aceita um formato simples:
@@ -79,7 +91,7 @@ apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
 
 ## Continuidade com Codex/Nexo
 
-Em outra maquina, depois de clonar o repositorio, peça para o Codex/Nexo ler:
+Em outra maquina, depois de clonar o repositorio, peca para o Codex/Nexo ler:
 
 - [AGENTS.md](AGENTS.md)
 - [docs/architecture.md](docs/architecture.md)

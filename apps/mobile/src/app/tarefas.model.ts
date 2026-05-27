@@ -22,3 +22,11 @@ export interface TarefaRascunho {
   prazo?: string;
   linkReuniao?: string;
 }
+
+export interface TarefaAtualizacao {
+  titulo: string;
+  descricao: string;
+  tipo: TarefaTipo;
+  prazo?: string;
+  linkReuniao?: string;
+}
